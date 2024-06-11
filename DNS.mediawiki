@@ -1,0 +1,43 @@
+====== DNS TCO OIKEN.link ======
+
+Des serveurs DNS sont utilisés pour le domaine OIKEN.link et donc les subnets 10.201.2.0/24 et 10.201.1.0/24.
+
+Ces DNS sont les suivants : 
+  * SVM-MN-01-DNS.oiken.link => 10.201.2.12
+  * SVM-MN-02-DNS.oiken.link => 10.201.2.13
+
+Ces serveurs font aussi serveurs **NTP** !
+
+===== Gestion =====
+==== Ajout d'un enregistrement dans oiken.link ====
+1-- Pour ajouter un enregistrement dans le domaine oiken.link, il faut se connecter sur puppet.oiken.link et aller modifier le fichier **oiken.link** et **2.201.10.in-addr.arpa** (reverse DNS) se trouvant dans le dossier
+<code>
+/etc/puppetlabs/code/environments/production/modules/profile/files/SVM-MN-01-DNS.oiken.link/bind/master/
+</code>
+<code>
+/etc/puppetlabs/code/environments/production/modules/profile/files/nodes
+</code>
+**ATTENTION** : ne pas oublier de changer le numéro du fichier au sommet en mettant la date du jour ainsi que la version (par exemple pour la version 0 du 12.03.2021 => 2021031200)
+
+2-- Ensuite, faire un runpuppet sur la machine SVM-MN-01-DNS.oiken.link et relancer le service bind9 :
+<code>
+ssh SVM-MN-01-DNS.oiken.link
+runpuppet
+sudo service bind9 restart
+</code>
+
+3-- Valider les changements sur puppet.oiken.link pour Git 
+<code>
+git status
+git add <fichier modifié>
+git commit -m "description du changement"
+git push
+</code>
+
+==== Modification des zones ====
+Pour modifier les zones (forwarding, master, ...), il faut modifier les ficheirs des deux serveurs DNS se trouvant dans
+<code>
+/etc/puppetlabs/code/environments/production/data/nodes
+</code>
+
+Ajouter dans la variable **profile::nameserver::zones** les zones voulues pour le transfert / gestion de zones et dans la variable **profile::nameserver::allowed_recusion_net** les subnets ayant le droit de faire de la récurstion (autre zones que les zones master).
